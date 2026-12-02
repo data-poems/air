@@ -78,11 +78,19 @@
             font-size: 10px; color: #4a5560; letter-spacing: 2px;
         }
         .hidden { display: none; }
+        .data-attribution {
+            position: fixed; top: 0; right: 0; z-index: 101;
+            padding: 4px 8px; background: #030508; color: #9aa6b2;
+            font: 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .data-attribution a { color: inherit; }
     </style>
 </head>
 <body>
+    <div class="data-attribution">Data: <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
     <div class="header">
         <a href="https://dr.eamer.dev" class="title">the very pulse of the machine</a>
+        <span id="data-status" role="status" style="font-size: 11px; color: #9aa6b2;"></span>
     </div>
 
     <canvas id="canvas"></canvas>
@@ -220,13 +228,8 @@
             cities.forEach(name => flatCities.push({name, region}));
         });
 
-        // We'll mock the fetch for the snippet, but use real logic
         const CHUNK_SIZE = 50;
         
-        // Find coordinates (using the master list from previous files logic, compacted here)
-        // For simplicity in this specialized view, we'll reuse the previous coordinates map
-        // Or actually, we need to fetch them.
-        // Let's assume we have the lat/lons. I'll paste the big array logic briefly.
         const MASTER_LIST = [
             { name: 'New York', lat: 40.7128, lon: -74.0060 },
             { name: 'Los Angeles', lat: 34.0522, lon: -118.2437 },
@@ -297,22 +300,28 @@
             try {
                 const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi`;
                 const res = await fetch(url);
+                if (!res.ok) throw new Error(`AQI request failed: ${res.status}`);
                 const data = await res.json();
-                if (Array.isArray(data)) {
-                    data.forEach((d, idx) => results.push({ ...batch[idx], aqi: d.current?.us_aqi || 0 }));
-                } else if (data.current) {
-                    results.push({ ...batch[0], aqi: data.current.us_aqi || 0 });
-                }
+                const readings = Array.isArray(data) ? data : [data];
+                batch.forEach((city, idx) => {
+                    const value = readings[idx]?.current?.us_aqi;
+                    results.push({ ...city, aqi: Number.isFinite(value) && value >= 0 ? value : null });
+                });
             } catch (e) {
-                batch.forEach(c => results.push({ ...c, aqi: 0 }));
+                batch.forEach(city => results.push({ ...city, aqi: null }));
             }
             if (i + CHUNK_SIZE < MASTER_LIST.length) await new Promise(r => setTimeout(r, 100));
         }
 
+        const available = results.filter(city => city.aqi !== null);
+        const unavailable = results.length - available.length;
+        document.getElementById('data-status').textContent = unavailable
+            ? `${unavailable} cities unavailable` : '';
+
         // 2. Process for Hive
         cityData = [];
-        const maxAqi = Math.max(1, ...results.map(c => c.aqi || 0));
-        results.forEach(city => {
+        const maxAqi = Math.max(1, ...available.map(c => c.aqi));
+        available.forEach(city => {
             // Find region
             let region = 'Other';
             for (const [r, list] of Object.entries(REGIONS)) {
@@ -333,7 +342,9 @@
             });
         });
 
-        document.getElementById('loading').classList.add('hidden');
+        const loading = document.getElementById('loading');
+        loading.textContent = 'AQI unavailable';
+        loading.classList.toggle('hidden', cityData.length > 0);
         animate();
     }
 
@@ -378,12 +389,7 @@
         // 2. Plot Cities & Store Coordinates
         cityData.forEach(city => {
             const angle = (city.axisIndex / AXES.length) * Math.PI * 2 - Math.PI/2 + rotation;
-            // Add slight jitter/spread per axis so they don't overlap perfectly
-            // Sort by AQI? No, position is AQI. 
-            // We only have one dimension (distance).
-            // To prevent overlap, we can't really move them L/R without violating the plot logic.
-            // But we can pulse them or just draw them.
-            
+            // Position cities along their regional axis according to AQI.
             const r = centerRadius + (city.norm * (radius - centerRadius));
             city.x = cx + Math.cos(angle) * r;
             city.y = cy + Math.sin(angle) * r;

@@ -12,3 +12,16 @@ SUGGESTIONS.md
 REPO_AUDIT.md
 *_STATUS.md
 .aider*
+
+# Local clutter
+.DS_Store
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+*~
+*.bak
+*.log
+node_modules/
+.venv/
+venv/
