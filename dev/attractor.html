@@ -51,9 +51,16 @@
             font-size: 10px; color: #4a5560; letter-spacing: 2px;
         }
         .hidden { display: none; }
+        .data-attribution {
+            position: fixed; top: 0; right: 0; z-index: 101;
+            padding: 4px 8px; background: #030508; color: #9aa6b2;
+            font: 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .data-attribution a { color: inherit; }
     </style>
 </head>
 <body>
+    <div class="data-attribution">Data: <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
     <div class="header">
         <a href="https://dr.eamer.dev" class="title">air quality attractor</a>
         <div class="subtitle">local chaos = global map</div>

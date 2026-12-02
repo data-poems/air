@@ -1,11 +1,11 @@
 # Global Air Quality Bubbles - Project Plan
 
 ## Objective
-Visualize real-time air quality data (AQI) from major cities worldwide using a floating bubble visualization. The project uses the Open-Meteo Air Quality API.
+I visualize current air quality data (US AQI) from major cities worldwide using floating particles and the Open-Meteo Air Quality API.
 
 ## Architecture
-- **Frontend**: Single HTML file with Canvas API for particle rendering.
-- **Data Source**: Open-Meteo Air Quality API (Free, non-commercial).
+- **Frontend**: Standalone HTML pages with Canvas API for particle rendering; the globe uses D3.js and TopoJSON client.
+- **Data Source**: Open-Meteo Air Quality API. Data licensing and service access restrictions are separate; see [data notes](README.md#data-source).
 - **Style**: Minimalist, dark mode, neon accents.
 
 ## Current Status
@@ -14,12 +14,11 @@ Visualize real-time air quality data (AQI) from major cities worldwide using a f
 - [x] Responsive canvas.
 - [x] Data fetching from Open-Meteo.
 - [x] Optimization: Implemented request batching to support more cities.
-- [x] Expanded city list to ~80 locations.
+- [x] Main page expanded to a fixed list of 98 cities; experiments use different city lists.
+- [x] Main, bubble, development index, and minimalist pages request updates every ten minutes.
+- [x] Pan, zoom, and city focus on the main page.
+- [x] Hive, attractor, globe, and minimalist experiments.
 
-## Roadmap
-- [ ] **Data**: Add more cities (aiming for 100+).
-- [ ] **Features**:
-    - [ ] Add search functionality.
-    - [ ] Show detailed pollutants (PM2.5, PM10) on hover.
-    - [ ] Add historical trend lines.
-- [ ] **Performance**: Optimize particle count for low-end devices if city count grows > 200.
+## Current Limits
+
+City search, pollutant breakdowns, and historical trends are not implemented. Hive, attractor, and globe fetch data once on load. Other experiments vary in error handling and interactions; none of these pages stores historical data. I have not measured performance for larger city lists or on low-end devices.
